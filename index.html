@@ -1099,7 +1099,14 @@ function playNarrator(parts, index) {
   narrator.onloadedmetadata = () => { if (start) narrator.currentTime = start; };
   narrator.onseeked = () => { narrator.muted = false; };
   narrator.ontimeupdate = () => {
-    if (speaking !== narrator || narrator.muted) return;
+    if (narrator.paused || narrator.muted) return;
+    // 전화·알림·잠금화면 때문에 멈췄다가 저절로 이어지면 표시도 다시 이어감
+    if (!speaking && parts[0].isConnected && current) {
+      speaking = narrator;
+      $("listenButton").textContent = "■ 멈춤";
+    }
+    if (speaking !== narrator) return;
+    if (lastSpoken) lastSpoken.classList.add("speaking");
     let i = index;
     while (i + 1 < times.length && times[i + 1] <= narrator.currentTime + 0.05) i++;
     show(i);

@@ -1,6 +1,6 @@
 // 앱 파일을 수정해서 다시 올릴 때는 아래 숫자를 올려야 휴대폰에 반영됩니다.
 const PREFIX = "bible-reading-2027-";
-const CACHE = PREFIX + "v11";
+const CACHE = PREFIX + "v12";
 const FILES = ["./", "index.html", "bible.js", "audio-times.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", event => {
