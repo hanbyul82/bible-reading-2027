@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f4e9">
+
+<title>한별성경1독</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한별성경1독">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  background: #f8f4e9;
+  color: #59482d;
+  font-family: sans-serif;
+  text-align: center;
+}
+
+.container {
+  max-width: 480px;
+  margin: auto;
+}
+
+[hidden] { display: none !important; }
+
+h1 {
+  font-family: serif;
+  font-size: 23px;
+  letter-spacing: 2px;
+  margin: 8px 0;
+  color: #94702f;
+}
+
+.verse {
+  font-family: serif;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #907b59;
+  margin: 8px 0 15px;
+}
+
+.progress {
+  font-size: 13px;
+  margin: 12px 0 5px;
+}
+
+.progress strong {
+  color: #bd902f;
+  font-size: 20px;
+}
+
+.bar {
+  height: 7px;
+  background: #e8dfcd;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 8px 5px 14px;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#d3a441,#ffe5a0);
+  transition: width .4s;
+}
+
+/* 월 제목 */
+
+.month-title {
+  grid-column: 1 / -1;
+  text-align: left;
+  font-size: 12px;
+  font-weight: bold;
+  color: #a47b32;
+  padding: 7px 2px 3px;
+  border-bottom: 1px solid #e4d7bd;
+}
+
+/* 날짜 체크표 */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(17, minmax(0,1fr));
+  gap: 3px;
+  width: 100%;
+  margin: auto;
+}
+
+.day {
+  aspect-ratio: 1;
+  border: 1px solid #d8cbb2;
+  border-radius: 3px;
+  background: #fffdf8;
+  color: #7d6f56;
+  font-size: clamp(10px, 2.7vw, 13px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: .25s;
+}
+
+/* 읽음 - 금빛 */
+
+.day.done {
+  background: linear-gradient(145deg,#f5d77d,#bd8826);
+  border-color: #d7aa4c;
+  color: white;
+  box-shadow: 0 0 5px #e9c46d;
+}
+
+.day:active {
+  transform: scale(.88);
+}
+
+.legend {
+  font-size: 10px;
+  margin-bottom: 12px;
+  color: #9a896c;
+}
+
+/* 완독 축하 */
+
+#complete {
+  display: none;
+  color: #bd902f;
+  font-family: serif;
+  font-size: 22px;
+  margin: 18px 0;
+  animation: sparkle 1s infinite alternate;
+}
+
+@keyframes sparkle {
+  from {
+    opacity: .65;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.06);
+    text-shadow: 0 0 12px gold,
+                 0 0 20px #ffe5a0;
+  }
+}
+
+.footer {
+  margin-top: 15px;
+  font-family: serif;
+  font-size: 11px;
+  color: #a18a60;
+}
+
+#status {
+  font-size: 10px;
+  color: #9a896c;
+  margin-top: 8px;
+}
+
+@media (max-width: 380px) {
+  body {
+    padding: 8px;
+  }
+
+  h1 {
+    font-size: min(20px, 5.1vw); letter-spacing: 1px; word-break: keep-all;
+  }
+
+  .grid {
+    gap: 2px;
+  }
+}
+
+body { padding-top: calc(12px + env(safe-area-inset-top)); }
+
+/* 설치 안내: 설치된 앱에서는 보이지 않음 */
+#install {
+  display: none;
+  background: #fff6dc;
+  border: 2px solid #d3a441;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 4px 0 14px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+#install button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #94702f;
+  color: #fff;
+  font: inherit;
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.break {
+  grid-column: 1 / -1;
+  margin: 10px 0 4px;
+  padding: 12px 8px;
+  border-radius: 8px;
+  background: #efe6d2;
+  color: #7a6545;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* 오늘의 말씀 */
+
+#today {
+  background: #fffdf8;
+  border: 1px solid #e0cfa6;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0 16px;
+}
+
+#todayLabel { font-size: 16px; color: #7a6545; }
+
+#todayRange {
+  font-family: serif;
+  font-size: 23px;
+  font-weight: bold;
+  color: #59482d;
+  margin: 6px 0 12px;
+}
+
+.main-button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #94702f;
+  color: #fff;
+  font: inherit;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.sub-button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  border: 1px solid #c9ad75;
+  border-radius: 10px;
+  background: transparent;
+  color: #7a5c22;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+/* 말씀 읽기 화면 */
+
+#reader { display: none; text-align: left; }
+
+body.reading #home { display: none; }
+body.reading #reader { display: block; }
+
+#readerTop {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8f4e9;
+  padding: calc(6px + env(safe-area-inset-top)) 0 8px;
+  border-bottom: 1px solid #e4d7bd;
+}
+
+#readerTop button {
+  min-width: 48px;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #c9ad75;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #7a5c22;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+#readerDate { flex: 1; text-align: center; font-size: 17px; }
+
+#readerRange {
+  font-family: serif;
+  font-size: 25px;
+  color: #94702f;
+  text-align: center;
+  margin: 18px 0 4px;
+}
+
+#text { font-family: serif; line-height: 1.8; color: #3f3220; padding-bottom: 110px; }
+#text h3 { font-size: 1.15em; color: #94702f; margin: 1.5em 0 .5em; }
+#text .official {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 9px 14px;
+  border: 1px solid #c9ad75;
+  border-radius: 10px;
+  color: #7a5c22;
+  font-family: sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+#text p { margin: 0 0 .55em; word-break: keep-all; overflow-wrap: anywhere; }
+#text sup { font-family: sans-serif; font-size: .62em; color: #a87a1f; margin-right: .4em; }
+#text .note { font-size: .8em; color: #8a7756; }
+
+#readerBottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #f8f4e9;
+  border-top: 1px solid #e4d7bd;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+}
+
+#readerButtons { display: flex; gap: 8px; max-width: 480px; margin: auto; }
+#readerButtons .main-button { flex: 1; width: auto; padding: 14px 6px; }
+
+#readerButtons .listen {
+  padding: 0 13px;
+  border: 1px solid #c9ad75;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #7a5c22;
+  font: inherit;
+  font-size: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+#voicePanel { display: none; max-width: 480px; margin: 0 auto 12px; font-size: 16px; }
+#voicePanel > div { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+#voicePanel span { flex: none; width: 54px; color: #7a6545; }
+
+#voicePanel button, #voicePanel select {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  border: 1px solid #c9ad75;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #7a5c22;
+  font: inherit;
+  font-size: 16px;
+}
+
+#voicePanel button.on { background: #94702f; border-color: #94702f; color: #fff; font-weight: bold; }
+#voiceNote { margin: 0; font-size: 14px; line-height: 1.5; color: #7a6545; }
+
+#text .speaking { background: #f8e3a8; border-radius: 6px; box-shadow: 0 0 0 5px #f8e3a8; }
+#doneButton.undo { background: #e8dfcd; color: #6b5836; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="home">
+
+<div id="install">
+  <div id="installText"></div>
+  <button id="installButton" hidden></button>
+</div>
+
+<h1>✧ 2027 한별교회 성경 일독방 ✧</h1>
+
+<div class="verse">
+"주의 말씀은 내 발에 등이요<br>
+내 길에 빛이니이다."<br>
+시편 119:105
+</div>
+
+<div id="today">
+  <div id="todayLabel"></div>
+  <div id="todayRange"></div>
+  <button class="main-button" id="todayButton"></button>
+  <button class="sub-button" id="missedButton"></button>
+</div>
+
+<div class="progress">
+  <strong id="percent">0%</strong>
+  <div id="count">0 / 0일 읽음</div>
+</div>
+
+<div class="bar">
+  <div class="bar-fill" id="bar"></div>
+</div>
+
+<div class="legend">
+  날짜를 누르면 그날 말씀이 열립니다　 ■ 읽음 (금빛)
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div id="complete">
+  ✨ 축하합니다! 성경 1독 완독! ✨
+
+  <div style="font-size:13px;margin-top:8px">
+    하나님의 말씀으로 채워진 소중한 한 해
+  </div>
+</div>
+
+<div class="footer">
+  JAN 04 — DEC 25 · SUNDAY REST<br>
+  말씀과 함께 걷는 2027
+</div>
+
+<div id="status">
+  기록은 이 휴대폰에 저장됩니다<br>
+성경 본문: 성경전서 개역한글판 (대한성서공회)
+</div>
+
+</div>
+
+<div id="reader">
+  <div id="readerTop">
+    <button id="closeButton">‹ 목록</button>
+    <div id="readerDate"></div>
+    <button id="smaller" aria-label="글자 작게">가−</button>
+    <button id="bigger" aria-label="글자 크게">가＋</button>
+  </div>
+  <h2 id="readerRange"></h2>
+  <div id="text"></div>
+  <div id="readerBottom">
+    <div id="voicePanel">
+      <div><span>목소리</span><select id="voiceSelect" aria-label="목소리"></select></div>
+      <div id="pitchRow"><span>높낮이</span></div>
+      <div id="rateRow"><span>속도</span></div>
+      <p id="voiceNote"></p>
+    </div>
+    <div id="readerButtons">
+      <button class="listen" id="listenButton">▶ 듣기</button>
+      <button class="listen" id="voiceButton">음성</button>
+      <button class="main-button" id="doneButton"></button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+
+const STORAGE_KEY = "bible-reading-2027";
+const FONT_KEY = "bible-reading-2027-font";
+const PLACE_KEY = "bible-reading-2027-place";
+
+// 성경 이름과 장 수
+const BOOKS = [
+  ["창세기", 50],
+  ["출애굽기", 40],
+  ["레위기", 27],
+  ["민수기", 36],
+  ["신명기", 34],
+  ["여호수아", 24],
+  ["사사기", 21],
+  ["룻기", 4],
+  ["사무엘상", 31],
+  ["사무엘하", 24],
+  ["열왕기상", 22],
+  ["열왕기하", 25],
+  ["역대상", 29],
+  ["역대하", 36],
+  ["에스라", 10],
+  ["느헤미야", 13],
+  ["에스더", 10],
+  ["욥기", 42],
+  ["시편", 150],
+  ["잠언", 31],
+  ["전도서", 12],
+  ["아가", 8],
+  ["이사야", 66],
+  ["예레미야", 52],
+  ["예레미야애가", 5],
+  ["에스겔", 48],
+  ["다니엘", 12],
+  ["호세아", 14],
+  ["요엘", 3],
+  ["아모스", 9],
+  ["오바댜", 1],
+  ["요나", 4],
+  ["미가", 7],
+  ["나훔", 3],
+  ["하박국", 3],
+  ["스바냐", 3],
+  ["학개", 2],
+  ["스가랴", 14],
+  ["말라기", 4],
+  ["마태복음", 28],
+  ["마가복음", 16],
+  ["누가복음", 24],
+  ["요한복음", 21],
+  ["사도행전", 28],
+  ["로마서", 16],
+  ["고린도전서", 16],
+  ["고린도후서", 13],
+  ["갈라디아서", 6],
+  ["에베소서", 6],
+  ["빌립보서", 4],
+  ["골로새서", 4],
+  ["데살로니가전서", 5],
+  ["데살로니가후서", 3],
+  ["디모데전서", 6],
+  ["디모데후서", 4],
+  ["디도서", 3],
+  ["빌레몬서", 1],
+  ["히브리서", 13],
+  ["야고보서", 5],
+  ["베드로전서", 5],
+  ["베드로후서", 3],
+  ["요한일서", 5],
+  ["요한이서", 1],
+  ["요한삼서", 1],
+  ["유다서", 1],
+  ["요한계시록", 22]
+];
+
+// 대한성서공회 홈페이지의 성경 이름 (BOOKS와 같은 순서)
+const SITE_CODES = ("gen exo lev num deu jos jdg rut 1sa 2sa 1ki 2ki 1ch 2ch ezr neh est job psa pro ecc sng " +
+  "isa jer lam ezk dan hos jol amo oba jnh mic nam hab zep hag zec mal " +
+  "mat mrk luk jhn act rom 1co 2co gal eph php col 1th 2th 1ti 2ti tit phm heb jas 1pe 2pe 1jn 2jn 3jn jud rev").split(" ");
+
+// 날마다 읽을 장 수 (2027년 한별 성경 1독 통독표, 한 줄이 6일)
+const PLAN = `
+  4 4 4 4 4 4
+  4 4 4 4 5 5
+  6 6 7 7 7 7
+  5 5 5 5 5 2
+  6 6 6 6 6 6
+  6 6 6 6 5 5
+  4 4 4 4 4 4
+  4 4 4 4 5 4
+  5 5 5 5 5 6
+  4 4 4 4 4 4
+  4 3 3 4 4 4
+  4 4 4 4 4 5
+  5 5 5 5 5 4
+  6 6 6 6 6 6
+  5 5 6 7 5 5
+  7 7 7 7 7 7
+  6 6 6 6 6 6
+  6 6 6 6 6 6
+  6 6 6 6 6 7
+  6 5 5 5 10 10
+  5 5 5 5 5 6
+  3 3 3 3 4 4
+  5 5 5 5 5 5
+  6 6 6 6 6 6
+  5 5 5 5 5 5
+  5 5 5 5 2 5
+  4 4 4 4 4 4
+  4 4 4 4 4 4
+  4 4 4 5 5 4
+  6 6 5 7 6 3
+  2 5 5 4 2 2
+  3 3 3 3 3 3
+  3 3 4 5 5 6
+  4 4 4 4 4 4
+  4 4 4 4 3 2
+  3 2 3 2 3 2
+  3 2 2 2 2 2
+  3 3 2 3 3 2
+  4 4 4 4 3 3
+  3 4 6 3 3 4
+  4 5 3 6 4 4
+  3 3 3 4 3 2
+  5 3 3 2 2 1
+  1 2 2 2 2 2
+  2 2 2 2 2 1
+`.trim().split(/\s+/).map(Number);
+
+// 쉬는 기간 (주일은 따로 적지 않아도 쉼)
+const BREAKS = [
+  { name: "휴식", start: "2027-02-06", end: "2027-02-09" },
+  { name: "여름 방학", start: "2027-07-19", end: "2027-08-21" },
+  { name: "휴식", start: "2027-09-14", end: "2027-09-16" }
+];
+
+const breakOn = key => BREAKS.find(b => key >= b.start && key <= b.end);
+
+const $ = id => document.getElementById(id);
+
+let bibleFailed = false;
+
+const grid = document.getElementById("grid");
+
+const dates = [];
+const completed = new Set();
+
+
+// 날짜 만들기
+// 1월 4일 ~ 12월 25일
+// 일요일과 쉬는 기간 제외
+
+function makeDates() {
+
+  const start = new Date(2027, 0, 4);
+  const end = new Date(2027, 11, 25);
+
+  for (
+    let d = new Date(start);
+    d <= end;
+    d.setDate(d.getDate() + 1)
+  ) {
+
+    if (d.getDay() === 0) continue;
+
+    const date = new Date(d);
+
+    const key =
+      date.getFullYear() + "-" +
+      String(date.getMonth()+1).padStart(2,"0") + "-" +
+      String(date.getDate()).padStart(2,"0");
+
+    if (breakOn(key)) continue;
+
+    dates.push({
+      key,
+      day: date.getDate(),
+      month: date.getMonth()+1
+    });
+  }
+}
+
+
+// 체크표 화면 만들기
+
+function render() {
+
+  grid.innerHTML = "";
+
+  let currentMonth = 0;
+
+  dates.forEach(item => {
+
+    // 쉬는 기간 안내
+
+    BREAKS.forEach(b => {
+
+      if (item.key < b.end || grid.querySelector(`[data-start="${b.start}"]`)) return;
+
+      const note = document.createElement("div");
+
+      note.className = "break";
+
+      note.dataset.start = b.start;
+
+      note.textContent = `${b.name} · ${shortDay(b.start)} ~ ${shortDay(b.end)}`;
+
+      grid.appendChild(note);
+    });
+    // 월이 바뀌면 월 제목 표시
+
+    if (item.month !== currentMonth) {
+
+      currentMonth = item.month;
+
+      const title = document.createElement("div");
+
+      title.className = "month-title";
+
+      title.textContent = `${item.month}월`;
+
+      grid.appendChild(title);
+    }
+
+    // 날짜 네모 만들기
+
+    const box = document.createElement("button");
+
+    box.className = "day";
+
+    box.textContent = item.day;
+
+    box.title = `${item.month}월 ${item.day}일`;
+
+    if (completed.has(item.key)) {
+      box.classList.add("done");
+    }
+
+    box.onclick = () => openDay(item);
+
+    grid.appendChild(box);
+
+  });
+
+  updateProgress();
+
+  renderToday();
+}
+
+
+// 진행률 표시
+
+function updateProgress() {
+
+  const total = dates.length;
+
+  const count = completed.size;
+
+  const percent = Math.floor(count / total * 100);
+
+  document.getElementById("percent").textContent =
+    percent + "%";
+
+  document.getElementById("count").textContent =
+    `${count} / ${total}일 읽음`;
+
+  document.getElementById("bar").style.width =
+    percent + "%";
+
+  document.getElementById("complete").style.display =
+    count === total ? "block" : "none";
+}
+
+
+// 기록 불러오기 / 저장 (이 휴대폰 안에만 저장)
+
+function load() {
+
+  try {
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    dates.forEach(item => {
+      if (saved.includes(item.key)) completed.add(item.key);
+    });
+
+  } catch (error) {
+
+    console.error(error);
+
+  }
+
+}
+
+
+// 날짜 체크 및 해제
+
+function toggle(key) {
+
+  const flip = () => completed.delete(key) || completed.add(key);
+
+  flip();
+
+  try {
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+
+  } catch (error) {
+
+    flip();
+    alert("기록을 저장하지 못했습니다.");
+
+  }
+
+  render();
+
+}
+
+// 날짜마다 읽을 범위 만들기
+
+function makePlan() {
+
+  const chapters = BOOKS.flatMap(([name, count], book) =>
+    Array.from({ length: count }, (_, i) => ({ book, name, chapter: i + 1 })));
+
+  let next = 0;
+
+  dates.forEach((item, i) => {
+    item.chapters = chapters.slice(next, next += PLAN[i]);
+    item.range = rangeText(item.chapters);
+  });
+}
+
+function rangeText(chapters) {
+
+  const parts = [];
+
+  chapters.forEach(c => {
+    const last = parts[parts.length - 1];
+    if (last && last.name === c.name) last.to = c.chapter;
+    else parts.push({ name: c.name, from: c.chapter, to: c.chapter });
+  });
+
+  return parts.map(p =>
+    `${p.name} ${p.from}${p.to > p.from ? "~" + p.to : ""}${p.name === "시편" ? "편" : "장"}`
+  ).join(", ");
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+
+const shortDay = key => `${Number(key.slice(5,7))}월 ${Number(key.slice(8))}일`;
+
+const dayName = item => `${item.month}월 ${item.day}일`;
+
+
+// 첫 화면의 오늘의 말씀
+
+function renderToday() {
+
+  const now = todayKey();
+  const today = dates.find(d => d.key === now);
+  const unread = dates.filter(d => !completed.has(d.key));
+  const missed = unread.filter(d => d.key < now);
+
+  // 주일이나 기간 밖에는 다음에 읽을 말씀을 보여줌
+  // 쉬는 기간에는 밀린 말씀을 먼저 보여줌
+  const inBreak = breakOn(now);
+  const item = today || (inBreak && missed[0]) || unread.find(d => d.key > now) || unread[0];
+
+  $("today").style.display = item ? "block" : "none";
+  if (!item) return;
+
+  const read = completed.has(item.key);
+
+  $("todayLabel").textContent = (today ? "오늘의 말씀"
+    : inBreak && missed.length ? `${inBreak.name} · 밀린 말씀 ${missed.length}일`
+    : "다음 읽을 말씀") + " · " + dayName(item);
+  $("todayRange").textContent = item.range;
+  $("todayButton").textContent = read ? "✓ 읽음 · 다시 보기" : "말씀 읽기";
+  $("todayButton").onclick = () => openDay(item);
+
+  const showMissed = missed.length > 0 && missed[0] !== item;
+  $("missedButton").style.display = showMissed ? "block" : "none";
+  if (showMissed) {
+    $("missedButton").textContent = `밀린 말씀 ${missed.length}일 · ${dayName(missed[0])}부터 읽기`;
+    $("missedButton").onclick = () => openDay(missed[0]);
+  }
+}
+
+
+// 말씀 읽기 화면
+
+let current = null;
+let fontSize = Number(localStorage.getItem(FONT_KEY)) || 21;
+
+function openDay(item) {
+  history.pushState({ key: item.key }, "");
+  showReader(item);
+}
+
+function showReader(item) {
+
+  stopSpeech();
+  lastSpoken = null;
+  current = item;
+  document.body.classList.add("reading");
+
+  $("readerDate").textContent = dayName(item);
+  $("readerRange").textContent = item.range;
+
+  const read = completed.has(item.key);
+  $("doneButton").textContent = read ? "✓ 읽음 · 취소" : "읽기 완료";
+  $("doneButton").classList.toggle("undo", read);
+
+  showText();
+}
+
+function showText() {
+
+  const text = $("text");
+  text.style.fontSize = fontSize + "px";
+  text.innerHTML = "";
+
+  if (typeof BIBLE === "undefined") {
+    text.textContent = bibleFailed
+      ? "말씀을 불러오지 못했습니다. 인터넷에 연결한 뒤 앱을 다시 열어 주세요."
+      : "말씀을 불러오는 중입니다...";
+    return;
+  }
+
+  current.chapters.forEach(c => {
+
+    const title = document.createElement("h3");
+    title.textContent = `${c.name} ${c.chapter}${c.name === "시편" ? "편" : "장"}`;
+    text.append(title);
+
+    // 개역개정은 저작권이 있어 본문을 넣지 않고 대한성서공회 홈페이지로 연결
+    const link = document.createElement("a");
+    link.className = "official";
+    link.href = `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${SITE_CODES[c.book]}&chap=${c.chapter}`;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "개역개정으로 보기 (인터넷 필요)";
+    text.append(link);
+
+    if (c.name === "시편" && PSALM_TITLES[c.chapter]) {
+      const note = document.createElement("p");
+      note.className = "note";
+      note.textContent = PSALM_TITLES[c.chapter];
+      text.append(note);
+    }
+
+    BIBLE[c.book][c.chapter - 1].forEach((verse, i) => {
+      const p = document.createElement("p");
+      const number = document.createElement("sup");
+      number.textContent = i + 1;
+      p.append(number, verse);
+      if (/^\(.*(없음|포함되어 있음)\)$/.test(verse)) p.className = "note";
+      text.append(p);
+    });
+  });
+
+  // 읽다가 나갔던 자리로 이동
+  let place = null;
+  try { place = JSON.parse(localStorage.getItem(PLACE_KEY)); } catch (e) {}
+  const verses = text.querySelectorAll("p");
+  if (place && place.key === current.key && !completed.has(current.key) && verses[place.index]) {
+    verses[place.index].scrollIntoView();
+    window.scrollBy(0, -$("readerTop").offsetHeight - 8);
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
+
+function topVerse() {
+  const line = $("readerTop").offsetHeight + 1;
+  return [...$("text").querySelectorAll("p")].findIndex(p => p.getBoundingClientRect().bottom > line);
+}
+
+function savePlace() {
+  if (!current || typeof BIBLE === "undefined") return;
+  try { localStorage.setItem(PLACE_KEY, JSON.stringify({ key: current.key, index: speaking ? verseIndex(lastSpoken) : topVerse() })); } catch (e) {}
+}
+
+function showHome() {
+  stopSpeech();
+  current = null;
+  document.body.classList.remove("reading");
+  render();
+  window.scrollTo(0, 0);
+}
+
+function changeFont(step) {
+  const index = topVerse();
+  fontSize = Math.min(35, Math.max(17, fontSize + step));
+  try { localStorage.setItem(FONT_KEY, fontSize); } catch (e) {}
+  $("text").style.fontSize = fontSize + "px";
+  const verse = $("text").querySelectorAll("p")[index];
+  if (index > 0 && verse) {
+    verse.scrollIntoView();
+    window.scrollBy(0, -$("readerTop").offsetHeight - 8);
+  }
+}
+
+// 말씀 듣기: 휴대폰에 들어 있는 한국어 음성으로 한 절씩 읽음
+
+const RATE_KEY = "bible-reading-2027-rate";
+const PITCH_KEY = "bible-reading-2027-pitch";
+const VOICE_KEY = "bible-reading-2027-voice";
+const RATES = [["느리게", 0.75], ["보통", 0.95], ["빠르게", 1.2]];
+const PITCHES = [["아주 낮게", 0.6], ["낮게", 0.8], ["보통", 1]];
+
+// 휴대폰·컴퓨터에 들어 있는 한국어 남자 목소리 이름 (앞쪽이 더 자연스러움)
+const NATURAL_MALE = /InJoon|Hyunsu|BongJin|GookMin|Minsu|ko-kr-x-ko[cd]|남자|남성/i;
+const OTHER_MALE = /Eddy|Reed|Rocko|Grandpa|\bmale/i;
+const isMale = v => NATURAL_MALE.test(v.name + v.voiceURI) || OTHER_MALE.test(v.name + v.voiceURI);
+
+let speaking = null;    // 지금 읽고 있는 음성
+let lastSpoken = null;  // 마지막으로 읽은 절
+let wakeLock = null;
+let rate = RATES[localStorage.getItem(RATE_KEY)] ? Number(localStorage.getItem(RATE_KEY)) : 1;
+let pitch = PITCHES[localStorage.getItem(PITCH_KEY)] ? Number(localStorage.getItem(PITCH_KEY)) : 1;
+let voiceChoice = localStorage.getItem(VOICE_KEY) || "";
+
+function koreanVoices() {
+  if (!("speechSynthesis" in window)) return [];
+  return speechSynthesis.getVoices()
+    .filter(v => v.lang.toLowerCase().startsWith("ko"))
+    .sort((a, b) => isMale(b) - isMale(a));
+}
+
+// 고른 목소리 → 자연스러운 남자 목소리 → 휴대폰 기본 목소리 순서
+function pickVoice() {
+  const all = koreanVoices();
+  const local = all.filter(v => v.localService);
+  const usable = navigator.onLine || !local.length ? all : local;
+  return usable.find(v => v.voiceURI === voiceChoice)
+    || usable.find(v => NATURAL_MALE.test(v.name + v.voiceURI))
+    || local.find(v => v.default) || local.find(v => !isMale(v)) || usable[0] || null;
+}
+
+function newVoice(text) {
+  const voice = new SpeechSynthesisUtterance(text);
+  const picked = pickVoice();
+  voice.lang = "ko-KR";
+  voice.rate = RATES[rate][1];
+  voice.pitch = PITCHES[pitch][1];
+  if (picked) voice.voice = picked;
+  return voice;
+}
+
+// 절과 제목을 읽은 뒤 쉬는 시간 (1000 = 1초)
+const VERSE_PAUSE = 800;
+const TITLE_PAUSE = 1200;
+let pausing = false;
+let sample = null;      // 음성 설정에서 들려주는 짧은 예시
+
+// 본문에는 문장 부호가 거의 없어, 읽을 때만 쉴 곳을 넣음 (화면의 본문은 그대로)
+const SENTENCE_END = /(니라|리라|더라|노라|이라|지라|찌라|하라|도다|로다|이다|소서|지니|찌니|지어다|찌어다)$/;
+const QUESTION_END = /(까|느냐|이냐|겠냐|하냐|뇨)$/;
+const PHRASE_END = /(고|며|니|매|되|면|즉|거늘|어늘|여늘|사대|하여|하사|지라도|찌라도|이여|와여|이요|리요)$/;
+const NOT_PHRASE = /^(어머니|주머니|열매|소매|창고|그리고|및|아니|가지고|데리고|어찌하여|대신하여|.*(위|인|대|향|의|더|통)하여)$/;
+const QUOTE_NEXT = /^(하|칭|일컫|일컬|이르|부르|함)/;
+
+function spokenText(text) {
+
+  const words = text.split(" ");
+  let length = 0;
+
+  return words.map((word, i) => {
+
+    length += word.length;
+    if (i === words.length - 1) return word;
+    if (/[,.?!]$/.test(word)) { length = 0; return word; }
+
+    const quoted = QUOTE_NEXT.test(words[i + 1]);
+    let mark = "";
+
+    if (SENTENCE_END.test(word) && length >= 5) mark = quoted ? "" : ".";
+    else if (QUESTION_END.test(word) && length >= 5) mark = quoted ? "" : "?";
+    else if (PHRASE_END.test(word) && !NOT_PHRASE.test(word) && length >= 7) mark = ",";
+
+    if (mark) length = 0;
+    return word + mark;
+
+  }).join(" ");
+}
+
+const verseIndex = el => Math.max(0, [...$("text").querySelectorAll("p")].indexOf(el));
+
+function onScreen(el) {
+  const box = el.getBoundingClientRect();
+  return box.bottom > $("readerTop").offsetHeight && box.top < $("readerBottom").getBoundingClientRect().top;
+}
+
+function startSpeech() {
+
+  if (sample) { speechSynthesis.cancel(); sample = null; }
+  if (!("speechSynthesis" in window)) {
+    alert("이 휴대폰에서는 듣기를 사용할 수 없습니다.");
+    return;
+  }
+
+  // 장 제목과 절만 읽고 안내 글은 건너뜀
+  const parts = [...$("text").querySelectorAll("h3, p:not(.note)")];
+  const top = $("text").querySelectorAll("p")[topVerse()];
+
+  let index = lastSpoken && onScreen(lastSpoken)
+    ? parts.indexOf(lastSpoken)
+    : parts.findIndex(el => el === top || (top && top.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+
+  if (index < 0) return;
+  if (index > 0 && parts[index - 1].tagName === "H3" && onScreen(parts[index - 1])) index--;
+
+  $("listenButton").textContent = "■ 멈춤";
+  if (navigator.wakeLock) {
+    navigator.wakeLock.request("screen").then(lock => {
+      if (speaking) wakeLock = lock;
+      else lock.release();
+    }).catch(() => {});
+  }
+
+  speak(parts, index);
+}
+
+function speak(parts, index) {
+
+  if (lastSpoken) lastSpoken.classList.remove("speaking");
+  if (index >= parts.length) { stopSpeech(); lastSpoken = null; return; }
+
+  const el = lastSpoken = parts[index];
+  el.classList.add("speaking");
+
+  const box = el.getBoundingClientRect();
+  if (box.top < $("readerTop").offsetHeight || box.bottom > $("readerBottom").getBoundingClientRect().top) {
+    el.scrollIntoView();
+    window.scrollBy(0, -$("readerTop").offsetHeight - 12);
+  }
+
+  const voice = newVoice(el.tagName === "P" ? spokenText(el.lastChild.textContent) : el.textContent);
+
+  const failed = () => {
+    if (speaking !== voice) return;
+    stopSpeech();
+    alert("한국어 음성을 재생하지 못했습니다. 휴대폰 설정의 '텍스트 음성 변환(TTS)'에서 한국어 음성을 확인해 주세요.");
+  };
+
+  const timer = setTimeout(failed, 8000);
+  voice.onstart = () => clearTimeout(timer);
+  voice.onend = () => {
+    clearTimeout(timer);
+    if (speaking !== voice) return;
+    pausing = true;
+    setTimeout(() => {
+      if (speaking !== voice) return;
+      pausing = false;
+      speak(parts, index + 1);
+    }, el.tagName === "P" ? VERSE_PAUSE : TITLE_PAUSE);
+  };
+  voice.onerror = () => { clearTimeout(timer); failed(); };
+
+  speaking = voice;
+  speechSynthesis.speak(voice);
+}
+
+function stopSpeech() {
+  const wasSpeaking = speaking;
+  speaking = null;
+  pausing = false;
+  if (wasSpeaking || sample) speechSynthesis.cancel();
+  sample = null;
+  if (lastSpoken) lastSpoken.classList.remove("speaking");
+  if (wakeLock) { wakeLock.release(); wakeLock = null; }
+  $("listenButton").textContent = "▶ 듣기";
+}
+
+$("listenButton").onclick = () => speaking ? stopSpeech() : startSpeech();
+
+// 음성 설정: 바꾸면 바로 들려줌
+
+function voiceChanged(key, value) {
+
+  try { localStorage.setItem(key, value); } catch (e) {}
+  showVoicePanel();
+
+  if (speaking) {
+    stopSpeech();
+    startSpeech();
+  } else if ("speechSynthesis" in window) {
+    speechSynthesis.cancel();
+    sample = newVoice("태초에 하나님이 천지를 창조하시니라");
+    speechSynthesis.speak(sample);
+  }
+}
+
+function showChoices(row, list, selected, choose) {
+  row.querySelectorAll("button").forEach(b => b.remove());
+  list.forEach(([name], i) => {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.classList.toggle("on", i === selected);
+    button.onclick = () => choose(i);
+    row.append(button);
+  });
+}
+
+function showVoicePanel() {
+
+  const voices = koreanVoices();
+  const select = $("voiceSelect");
+
+  select.innerHTML = "";
+  select.add(new Option("자동", ""));
+  voices.forEach((v, i) => {
+    const name = v.name.replace(/^Microsoft |\s*Online|\s*\(Natural\)|\s*-\s*Korean.*$/g, "").trim();
+    select.add(new Option(`${i + 1}. ${isMale(v) ? "남자 · " : ""}${name}`, v.voiceURI));
+  });
+  select.value = voices.some(v => v.voiceURI === voiceChoice) ? voiceChoice : "";
+
+  showChoices($("pitchRow"), PITCHES, pitch, i => { pitch = i; voiceChanged(PITCH_KEY, i); });
+  showChoices($("rateRow"), RATES, rate, i => { rate = i; voiceChanged(RATE_KEY, i); });
+
+  $("voiceNote").textContent = voices.some(isMale) ? ""
+    : "이 기기에서 한국어 남자 목소리를 찾지 못했습니다. 기기 설정의 '텍스트 음성 변환(TTS)'에서 목소리를 바꿀 수 있습니다.";
+}
+
+$("voiceSelect").onchange = () => {
+  voiceChoice = $("voiceSelect").value;
+  voiceChanged(VOICE_KEY, voiceChoice);
+};
+
+$("voiceButton").onclick = () => {
+  const open = $("voicePanel").style.display !== "block";
+  $("voicePanel").style.display = open ? "block" : "none";
+  if (open) showVoicePanel();
+};
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () => {
+    if ($("voicePanel").style.display === "block") showVoicePanel();
+  };
+}
+window.addEventListener("pagehide", stopSpeech);
+
+$("closeButton").onclick = () => { savePlace(); history.back(); };
+$("smaller").onclick = () => changeFont(-2);
+$("bigger").onclick = () => changeFont(2);
+
+$("doneButton").onclick = () => {
+  const item = current;
+  toggle(item.key);
+  if (completed.has(item.key)) history.back();
+  else showReader(item);
+};
+
+window.addEventListener("popstate", e => {
+  const item = e.state && dates.find(d => d.key === e.state.key);
+  if (item) { showReader(item); return; }
+  if (current) savePlace();
+  showHome();
+  if (completed.size === dates.length) $("complete").scrollIntoView({ block: "center" });
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) savePlace();
+  else if (!current) renderToday();
+  else if (speaking && !pausing && !speechSynthesis.speaking) stopSpeech();
+});
+
+
+// 시작
+
+history.replaceState(null, "");
+history.scrollRestoration = "manual";
+
+makeDates();
+
+makePlan();
+load();
+
+render();
+
+// ---- 설치 안내 ----
+const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+
+function showInstall(html, buttonText, action) {
+  $("install").style.display = "block";
+  $("installText").innerHTML = html;
+  $("installButton").hidden = !buttonText;
+  $("installButton").textContent = buttonText || "";
+  $("installButton").onclick = action || null;
+}
+
+if (!installed) {
+  if (/KAKAOTALK/i.test(ua)) {
+    showInstall("카카오톡 안에서는 설치할 수 없습니다.<br>아래 버튼을 눌러 인터넷 앱으로 열어 주세요.", "인터넷 앱으로 열기",
+      () => { location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(location.href); });
+  } else if (isIOS) {
+    showInstall("<b>체크하기 전에 먼저 설치해 주세요</b><br>사파리의 <b>공유 버튼</b>(네모에 위 화살표)을 누르고<br><b>'홈 화면에 추가'</b>를 선택하세요.");
+  } else {
+    showInstall("<b>체크하기 전에 먼저 설치해 주세요</b><br>브라우저 메뉴에서 <b>'앱 설치'</b> 또는<br><b>'홈 화면에 추가'</b>를 선택하세요.");
+  }
+}
+
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  showInstall("<b>체크하기 전에 먼저 설치해 주세요</b>", "앱 설치하기", () => e.prompt());
+});
+window.addEventListener("appinstalled", () =>
+  showInstall("<b>설치되었습니다.</b><br>이제 홈 화면의 '한별성경1독'을 눌러 사용하세요."));
+
+// 인터넷 없이도 열리도록 저장
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(console.error);
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(console.error);
+
+</script>
+
+<script src="bible.js" onload="if (current) showText()" onerror="bibleFailed = true; if (current) showText()"></script>
+
+</body>
+</html>
+
