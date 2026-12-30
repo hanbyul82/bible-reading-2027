@@ -1092,14 +1092,12 @@ function playNarrator(parts, index) {
 
   const start = index ? times[index] - 0.1 : 0;
 
-  narrator.src = AUDIO_FOLDER + `d${String(day).padStart(3, "0")}.mp3`;
+  narrator.src = AUDIO_FOLDER + `d${String(day).padStart(3, "0")}.mp3` + (start ? `#t=${start.toFixed(1)}` : "");
   narrator.defaultPlaybackRate = narrator.playbackRate = NARRATOR_RATES[rate];
-  narrator.muted = start > 0;
 
-  narrator.onloadedmetadata = () => { if (start) narrator.currentTime = start; };
-  narrator.onseeked = () => { narrator.muted = false; };
+  narrator.onloadedmetadata = () => { if (start && Math.abs(narrator.currentTime - start) > 1) narrator.currentTime = start; };
   narrator.ontimeupdate = () => {
-    if (narrator.paused || narrator.muted) return;
+    if (narrator.paused) return;
     // 전화·알림·잠금화면 때문에 멈췄다가 저절로 이어지면 표시도 다시 이어감
     if (!speaking && parts[0].isConnected && current) {
       speaking = narrator;
@@ -1112,7 +1110,10 @@ function playNarrator(parts, index) {
     show(i);
   };
   narrator.onended = () => { if (speaking === narrator) { stopSpeech(); lastSpoken = null; } };
-  narrator.onpause = () => { if (speaking === narrator && !narrator.ended) stopSpeech(); };
+  // 재생을 시작할 때 잠깐 멈췄다는 신호가 올 수 있어, 정말 멈췄는지 잠시 뒤 확인
+  narrator.onpause = () => setTimeout(() => {
+    if (speaking === narrator && narrator.paused && !narrator.ended) stopSpeech();
+  }, 400);
   narrator.onerror = () => {
     if (speaking !== narrator) return;
     speaking = null;
@@ -1123,7 +1124,9 @@ function playNarrator(parts, index) {
   speaking = narrator;
   show(index);
   narrator.play().catch(error => {
-    if (speaking === narrator && error.name === "NotAllowedError") stopSpeech();
+    if (speaking !== narrator || error.name !== "NotAllowedError") return;
+    stopSpeech();
+    alert("휴대폰이 소리 재생을 막았습니다. 듣기를 한 번 더 눌러 주세요.");
   });
 
   if ("mediaSession" in navigator && window.MediaMetadata) {
