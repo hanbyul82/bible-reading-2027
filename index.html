@@ -1064,14 +1064,77 @@ function onScreen(el) {
   return box.bottom > $("readerTop").offsetHeight && box.top < $("readerBottom").getBoundingClientRect().top;
 }
 
+// 성우 음성(AI): 통독표 하루가 파일 하나 (d001.mp3 ~ d270.mp3)
+
+const AUDIO_FOLDER = "audio/";
+const NARRATOR_RATES = [0.85, 1, 1.15];
+
+const narrator = new Audio();
+narrator.preload = "none";
+
+const narratorChosen = () => voiceChoice === "" && typeof AUDIO_TIMES !== "undefined";
+
+function playNarrator(parts, index) {
+
+  const day = dates.indexOf(current) + 1;
+  const times = (AUDIO_TIMES[day - 1] || "").split(" ").map(n => n / 10);
+
+  // 음성이 없거나 인터넷이 안 되면 휴대폰 목소리로 읽음
+  if (times.length !== parts.length || !navigator.onLine) { speak(parts, index); return; }
+
+  const show = i => {
+    if (lastSpoken === parts[i]) return;
+    if (lastSpoken) lastSpoken.classList.remove("speaking");
+    lastSpoken = parts[i];
+    lastSpoken.classList.add("speaking");
+    followVerse(lastSpoken);
+  };
+
+  const start = index ? times[index] - 0.1 : 0;
+
+  narrator.src = AUDIO_FOLDER + `d${String(day).padStart(3, "0")}.mp3`;
+  narrator.defaultPlaybackRate = narrator.playbackRate = NARRATOR_RATES[rate];
+  narrator.muted = start > 0;
+
+  narrator.onloadedmetadata = () => { if (start) narrator.currentTime = start; };
+  narrator.onseeked = () => { narrator.muted = false; };
+  narrator.ontimeupdate = () => {
+    if (speaking !== narrator || narrator.muted) return;
+    let i = index;
+    while (i + 1 < times.length && times[i + 1] <= narrator.currentTime + 0.05) i++;
+    show(i);
+  };
+  narrator.onended = () => { if (speaking === narrator) { stopSpeech(); lastSpoken = null; } };
+  narrator.onpause = () => { if (speaking === narrator && !narrator.ended) stopSpeech(); };
+  narrator.onerror = () => {
+    if (speaking !== narrator) return;
+    speaking = null;
+    narrator.pause();
+    speak(parts, Math.max(0, parts.indexOf(lastSpoken)));
+  };
+
+  speaking = narrator;
+  show(index);
+  narrator.play().catch(error => {
+    if (speaking === narrator && error.name === "NotAllowedError") stopSpeech();
+  });
+
+  if ("mediaSession" in navigator && window.MediaMetadata) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: current.range, artist: "2027 한별교회 성경 일독방" });
+  }
+}
+
+function followVerse(el) {
+  const box = el.getBoundingClientRect();
+  if (box.top < $("readerTop").offsetHeight || box.bottom > $("readerBottom").getBoundingClientRect().top) {
+    el.scrollIntoView();
+    window.scrollBy(0, -$("readerTop").offsetHeight - 12);
+  }
+}
+
 function startSpeech() {
 
   if (sample) { speechSynthesis.cancel(); sample = null; }
-  if (!("speechSynthesis" in window)) {
-    alert("이 휴대폰에서는 듣기를 사용할 수 없습니다.");
-    return;
-  }
-
   // 장 제목과 절만 읽고 안내 글은 건너뜀
   const parts = [...$("text").querySelectorAll("h3, p:not(.note)")];
   const top = $("text").querySelectorAll("p")[topVerse()];
@@ -1091,10 +1154,17 @@ function startSpeech() {
     }).catch(() => {});
   }
 
-  speak(parts, index);
+  if (narratorChosen()) playNarrator(parts, index);
+  else speak(parts, index);
 }
 
 function speak(parts, index) {
+
+  if (!("speechSynthesis" in window)) {
+    stopSpeech();
+    alert("이 휴대폰에서는 듣기를 사용할 수 없습니다.");
+    return;
+  }
 
   if (lastSpoken) lastSpoken.classList.remove("speaking");
   if (index >= parts.length) { stopSpeech(); lastSpoken = null; return; }
@@ -1102,11 +1172,7 @@ function speak(parts, index) {
   const el = lastSpoken = parts[index];
   el.classList.add("speaking");
 
-  const box = el.getBoundingClientRect();
-  if (box.top < $("readerTop").offsetHeight || box.bottom > $("readerBottom").getBoundingClientRect().top) {
-    el.scrollIntoView();
-    window.scrollBy(0, -$("readerTop").offsetHeight - 12);
-  }
+  followVerse(el);
 
   const voice = newVoice(el.tagName === "P" ? spokenText(el.lastChild.textContent) : el.textContent);
 
@@ -1138,7 +1204,8 @@ function stopSpeech() {
   const wasSpeaking = speaking;
   speaking = null;
   pausing = false;
-  if (wasSpeaking || sample) speechSynthesis.cancel();
+  if (wasSpeaking === narrator) narrator.pause();
+  else if (wasSpeaking || sample) speechSynthesis.cancel();
   sample = null;
   if (lastSpoken) lastSpoken.classList.remove("speaking");
   if (wakeLock) { wakeLock.release(); wakeLock = null; }
@@ -1157,7 +1224,7 @@ function voiceChanged(key, value) {
   if (speaking) {
     stopSpeech();
     startSpeech();
-  } else if ("speechSynthesis" in window) {
+  } else if ("speechSynthesis" in window && !narratorChosen()) {
     speechSynthesis.cancel();
     sample = newVoice("태초에 하나님이 천지를 창조하시니라");
     speechSynthesis.speak(sample);
@@ -1181,17 +1248,23 @@ function showVoicePanel() {
   const select = $("voiceSelect");
 
   select.innerHTML = "";
-  select.add(new Option("자동", ""));
+  const hasNarrator = typeof AUDIO_TIMES !== "undefined";
+  if (hasNarrator) select.add(new Option("성우 · 저음 남자 (AI 음성)", ""));
+  select.add(new Option(hasNarrator ? "휴대폰 목소리" : "자동", hasNarrator ? "device" : ""));
   voices.forEach((v, i) => {
     const name = v.name.replace(/^Microsoft |\s*Online|\s*\(Natural\)|\s*-\s*Korean.*$/g, "").trim();
     select.add(new Option(`${i + 1}. ${isMale(v) ? "남자 · " : ""}${name}`, v.voiceURI));
   });
-  select.value = voices.some(v => v.voiceURI === voiceChoice) ? voiceChoice : "";
+  select.value = voices.some(v => v.voiceURI === voiceChoice) || (hasNarrator && voiceChoice === "device") ? voiceChoice : "";
+
+  $("pitchRow").style.display = narratorChosen() ? "none" : "flex";
 
   showChoices($("pitchRow"), PITCHES, pitch, i => { pitch = i; voiceChanged(PITCH_KEY, i); });
   showChoices($("rateRow"), RATES, rate, i => { rate = i; voiceChanged(RATE_KEY, i); });
 
-  $("voiceNote").textContent = voices.some(isMale) ? ""
+  $("voiceNote").textContent = narratorChosen()
+    ? "사람이 녹음한 것이 아니라 컴퓨터가 만든 AI 음성입니다. 인터넷이 없거나 아직 성우 음성이 없는 날은 휴대폰 목소리로 읽습니다."
+    : voices.some(isMale) ? ""
     : "이 기기에서 한국어 남자 목소리를 찾지 못했습니다. 기기 설정의 '텍스트 음성 변환(TTS)'에서 목소리를 바꿀 수 있습니다.";
 }
 
@@ -1236,7 +1309,7 @@ window.addEventListener("popstate", e => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) savePlace();
   else if (!current) renderToday();
-  else if (speaking && !pausing && !speechSynthesis.speaking) stopSpeech();
+  else if (speaking && speaking !== narrator && !pausing && !speechSynthesis.speaking) stopSpeech();
 });
 
 
@@ -1289,6 +1362,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 
 </script>
 
+<script src="audio-times.js"></script>
 <script src="bible.js" onload="if (current) showText()" onerror="bibleFailed = true; if (current) showText()"></script>
 
 </body>
