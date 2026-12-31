@@ -32,6 +32,79 @@ body {
   margin: auto;
 }
 
+/* 완독 축하 */
+
+#complete button { margin-top: 14px; }
+
+#party {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  background: #1d1a33;
+  text-align: center;
+}
+
+body.party { overflow: hidden; }
+body.party #party { display: block; }
+
+#fireworks {
+  position: fixed;
+  inset: 0;
+  z-index: 51;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+#partyBox {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: calc(28px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+}
+
+#partyBox h2 { margin: 0; color: #ffd977; font-family: serif; font-size: 30px; }
+#partyBox p { margin: 8px 0 16px; color: #f3ead2; font-size: 17px; line-height: 1.6; word-break: keep-all; }
+#certificate { display: block; width: 100%; border-radius: 8px; }
+#partyBox label { display: block; margin: 16px 0 6px; color: #f3ead2; font-size: 17px; }
+
+#certificateName {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  border: 2px solid #d8b45f;
+  border-radius: 10px;
+  background: #fffdf8;
+  color: #3f3220;
+  font: inherit;
+  font-size: 20px;
+  text-align: center;
+}
+
+#partyBox button { margin-top: 12px; }
+#partyBox .sub-button { color: #ffe3a0; }
+
+/* 폭죽이 먼저 터지고 예수님 그림이 보인 뒤 인증서가 나타남 */
+#partyBox.wait > :not(h2):not(p) { animation: appear 1s 8s both; }
+#jesus {
+  overflow: visible;
+  position: fixed;
+  left: 50%;
+  bottom: 3vh;
+  width: min(92vw, 440px, 62vh);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+#partyBox.wait ~ #jesus { animation: jesus 8s .5s both; }
+@keyframes jesus {
+  0% { opacity: 0; transform: translateX(-50%) translateY(40px) scale(.9); }
+  22%, 88% { opacity: 1; transform: translateX(-50%); }
+  100% { opacity: 0; transform: translateX(-50%); }
+}
+@keyframes appear { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
+
 [hidden] { display: none !important; }
 
 h1 {
@@ -425,6 +498,7 @@ body.reading #reader { display: block; }
   <div style="font-size:13px;margin-top:8px">
     하나님의 말씀으로 채워진 소중한 한 해
   </div>
+  <button class="main-button" id="partyButton">완독 인증서 보기</button>
 </div>
 
 <div class="footer">
@@ -437,6 +511,47 @@ body.reading #reader { display: block; }
 성경 본문: 성경전서 개역한글판 (대한성서공회)
 </div>
 
+</div>
+
+<div id="party">
+  <canvas id="fireworks"></canvas>
+  <div id="partyBox">
+    <h2>완독을 축하합니다!</h2>
+    <p>창세기부터 요한계시록까지<br>270일의 말씀을 모두 읽으셨습니다</p>
+    <img id="certificate" alt="성경 완독 인증서">
+    <label for="certificateName">인증서에 넣을 이름</label>
+    <input id="certificateName" maxlength="12" autocomplete="off" placeholder="이름을 적어 주세요">
+    <button class="main-button" id="shareButton">인증서 저장 · 보내기</button>
+    <button class="sub-button" id="againButton">폭죽 다시 보기</button>
+    <button class="sub-button" id="partyClose">닫기</button>
+  </div>
+<svg id="jesus" viewBox="0 0 400 470" role="img" aria-label="두 팔 벌려 맞아 주시는 예수님">
+<defs>
+<radialGradient id="jGlow"><stop offset="0" stop-color="#fff6d0"/><stop offset=".35" stop-color="#ffdf8a" stop-opacity=".75"/><stop offset="1" stop-color="#ffdf8a" stop-opacity="0"/></radialGradient>
+<radialGradient id="jRay" gradientUnits="userSpaceOnUse" cx="200" cy="150" r="250"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+<linearGradient id="jRobe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e0cf"/></linearGradient>
+</defs>
+<g fill="url(#jRay)"><path d="M200 150 L529.7 135 L529.7 165Z"/><path d="M200 150 L522.3 220.9 L514.6 249.8Z"/><path d="M200 150 L493 301.9 L478 327.8Z"/><path d="M200 150 L443.7 372.5 L422.5 393.7Z"/><path d="M200 150 L377.8 428 L351.9 443Z"/><path d="M200 150 L299.8 464.6 L270.9 472.3Z"/><path d="M200 150 L215 479.7 L185 479.7Z"/><path d="M200 150 L129.1 472.3 L100.2 464.6Z"/><path d="M200 150 L48.1 443 L22.2 428Z"/><path d="M200 150 L-22.5 393.7 L-43.7 372.5Z"/><path d="M200 150 L-78 327.8 L-93 301.9Z"/><path d="M200 150 L-114.6 249.8 L-122.3 220.9Z"/><path d="M200 150 L-129.7 165 L-129.7 135Z"/><path d="M200 150 L-122.3 79.1 L-114.6 50.2Z"/><path d="M200 150 L-93 -1.9 L-78 -27.8Z"/><path d="M200 150 L-43.7 -72.5 L-22.5 -93.7Z"/><path d="M200 150 L22.2 -128 L48.1 -143Z"/><path d="M200 150 L100.2 -164.6 L129.1 -172.3Z"/><path d="M200 150 L185 -179.7 L215 -179.7Z"/><path d="M200 150 L270.9 -172.3 L299.8 -164.6Z"/><path d="M200 150 L351.9 -143 L377.8 -128Z"/><path d="M200 150 L422.5 -93.7 L443.7 -72.5Z"/><path d="M200 150 L478 -27.8 L493 -1.9Z"/><path d="M200 150 L514.6 50.2 L522.3 79.1Z"/></g>
+<circle cx="200" cy="150" r="190" fill="url(#jGlow)"/>
+<circle cx="200" cy="98" r="60" fill="#fff3bf" stroke="#f4c95a" stroke-width="4"/>
+<path d="M200 48C160 48 152 80 152 108C152 138 146 156 156 170L244 170C254 156 248 138 248 108C248 80 240 48 200 48Z" fill="#6b4327"/>
+<path d="M66 176C58 166 44 160 36 164C30 168 38 174 44 177C36 178 28 183 32 188C40 194 56 194 68 190Z" fill="#eec39a"/>
+<path d="M334 176C342 166 356 160 364 164C370 168 362 174 356 177C364 178 372 183 368 188C360 194 344 194 332 190Z" fill="#eec39a"/>
+<path d="M176 158C140 160 100 168 62 172L60 196C74 222 98 238 126 236C146 230 160 222 166 214Z" fill="url(#jRobe)" stroke="#d9cdb6" stroke-width="1.5"/>
+<path d="M224 158C260 160 300 168 338 172L340 196C326 222 302 238 274 236C254 230 240 222 234 214Z" fill="url(#jRobe)" stroke="#d9cdb6" stroke-width="1.5"/>
+<path d="M172 158C160 180 158 220 154 262C148 320 138 380 126 436C170 452 230 452 274 436C262 380 252 320 246 262C242 220 240 180 228 158C212 168 188 168 172 158Z" fill="url(#jRobe)" stroke="#d9cdb6" stroke-width="1.5"/>
+<path d="M172 158C160 180 158 220 154 262C196 250 226 214 240 178L228 158C214 190 196 214 164 226Z" fill="#c4473f" stroke="#c4473f"/>
+<path d="M154 262C148 320 138 380 126 436C140 441 154 444 168 446C174 380 176 310 176 250C168 256 162 260 154 262Z" fill="#c4473f" stroke="#c4473f"/>
+<g fill="none" stroke="#cfc2a8" stroke-width="2" stroke-linecap="round"><path d="M200 268C200 330 198 390 194 442"/><path d="M224 262C230 330 236 390 242 438"/><path d="M96 196C108 208 124 214 140 214"/><path d="M304 196C292 208 276 214 260 214"/></g>
+<path d="M184 140L184 164C192 172 208 172 216 164L216 140Z" fill="#e2b186"/>
+<path d="M168 100C168 74 180 66 200 66C220 66 232 74 232 100C232 130 218 150 200 150C182 150 168 130 168 100Z" fill="#f3cda6"/>
+<path d="M168 104C166 132 180 158 200 160C220 158 234 132 232 104C230 118 222 124 212 122C206 118 194 118 188 122C178 124 170 118 168 104Z" fill="#7a4d2e"/>
+<path d="M200 56C178 56 164 72 165 108C172 100 178 84 200 68C222 84 228 100 235 108C236 72 222 56 200 56Z" fill="#7a4d2e"/>
+<path d="M191 131C196 136 204 136 209 131C204 129 196 129 191 131Z" fill="#d98a7a"/>
+<g fill="none" stroke="#4d2f1b" stroke-width="2.4" stroke-linecap="round"><path d="M179 102C182 106 188 106 191 102"/><path d="M209 102C212 106 218 106 221 102"/></g>
+<path d="M200 104L198 114L202 114" fill="none" stroke="#d9a67c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#ffffff"><ellipse cx="120" cy="446" rx="62" ry="20" opacity=".9"/><ellipse cx="200" cy="452" rx="84" ry="18"/><ellipse cx="282" cy="446" rx="62" ry="20" opacity=".9"/><ellipse cx="60" cy="456" rx="42" ry="11" opacity=".6"/><ellipse cx="342" cy="456" rx="42" ry="11" opacity=".6"/></g>
+</svg>
 </div>
 
 <div id="reader">
@@ -1304,16 +1419,22 @@ $("bigger").onclick = () => changeFont(2);
 $("doneButton").onclick = () => {
   const item = current;
   toggle(item.key);
+  if (completed.size === dates.length) {
+    justFinished = true;
+    try { if (!localStorage.getItem(FINISH_KEY)) localStorage.setItem(FINISH_KEY, todayKey()); } catch (e) {}
+  }
   if (completed.has(item.key)) history.back();
   else showReader(item);
 };
 
 window.addEventListener("popstate", e => {
+  hideParty();
   const item = e.state && dates.find(d => d.key === e.state.key);
   if (item) { showReader(item); return; }
   if (current) savePlace();
   showHome();
   if (completed.size === dates.length) $("complete").scrollIntoView({ block: "center" });
+  if (justFinished) { justFinished = false; openParty(); }
 });
 
 document.addEventListener("visibilitychange", () => {
@@ -1321,6 +1442,173 @@ document.addEventListener("visibilitychange", () => {
   else if (!current) renderToday();
   else if (speaking && speaking !== narrator && !pausing && !speechSynthesis.speaking) stopSpeech();
 });
+
+
+// ---- 완독 축하: 폭죽과 인증서 ----
+
+const FINISH_KEY = "bible-reading-2027-finished";
+const NAME_KEY = "bible-reading-2027-name";
+let justFinished = false;
+let certificateFile = null;
+let fireworksFrame = 0;
+
+function finishDate() {
+  let saved = null;
+  try { saved = localStorage.getItem(FINISH_KEY); } catch (e) {}
+  const [year, month, day] = (saved || todayKey()).split("-").map(Number);
+  return `${year}년 ${month}월 ${day}일`;
+}
+
+function drawCertificate() {
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1400;
+  const c = canvas.getContext("2d");
+  const name = $("certificateName").value.trim();
+
+  c.fillStyle = "#fffdf6";
+  c.fillRect(0, 0, 1080, 1400);
+  c.strokeStyle = "#b98a2f";
+  c.lineWidth = 14;
+  c.strokeRect(36, 36, 1008, 1328);
+  c.lineWidth = 3;
+  c.strokeRect(62, 62, 956, 1276);
+
+  c.textAlign = "center";
+  const write = (text, y, size, color, bold) => {
+    do { c.font = `${bold ? "bold " : ""}${size}px "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", serif`; }
+    while (c.measureText(text).width > 880 && (size -= 2) > 20);
+    c.fillStyle = color;
+    c.fillText(text, 540, y);
+  };
+
+  write("✧ ✧ ✧", 160, 44, "#c9a14a");
+  write("완독 인증서", 280, 104, "#94702f", true);
+  write("2027 한별교회 성경 일독방", 355, 42, "#7a6545");
+  write(name ? `${name} 님` : "성도님", 520, 84, "#3f3220", true);
+  c.fillStyle = "#d8b45f";
+  c.fillRect(290, 556, 500, 4);
+  ["위 분은 2027년 통독표를 따라", "창세기부터 요한계시록까지", "성경 66권 1,189장을 모두 읽으셨기에", "기쁜 마음으로 인증합니다."]
+    .forEach((line, i) => write(line, 670 + i * 74, 46, "#3f3220"));
+  write("\"주의 말씀은 내 발에 등이요", 1008, 36, "#94702f");
+  write("내 길에 빛이니이다.\" 시편 119:105", 1060, 36, "#94702f");
+  write(finishDate(), 1180, 46, "#3f3220");
+  write("한별교회 성경 일독방", 1268, 56, "#94702f", true);
+
+  $("certificate").src = canvas.toDataURL("image/png");
+  certificateFile = null;
+  canvas.toBlob(blob => { if (blob) certificateFile = new File([blob], "성경완독인증서.png", { type: "image/png" }); }, "image/png");
+}
+
+function fireworks() {
+
+  cancelAnimationFrame(fireworksFrame);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const box = $("partyBox");
+  box.classList.remove("wait");
+  void box.offsetWidth;
+  box.classList.add("wait");
+
+  const canvas = $("fireworks");
+  const c = canvas.getContext("2d");
+  const scale = Math.min(2, devicePixelRatio || 1);
+  const colors = ["#ffd45e", "#ff7a7a", "#7fd3ff", "#b9f27c", "#ff9be0", "#ffffff", "#ffab4a"];
+  const width = innerWidth, height = innerHeight;
+  let rockets = [], sparks = [], next = 0, start = 0, before = 0;
+
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  c.scale(scale, scale);
+  c.lineCap = "round";
+
+  const burst = r => {
+    const count = 96, power = 230 + Math.random() * 190;
+    for (let i = 0; i < count; i++) {
+      const angle = Math.PI * 2 * i / count, speed = power * [1, 0.72, 0.42][i % 3] * (0.85 + Math.random() * 0.3);
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1,
+        fade: 0.5 + Math.random() * 0.3, color: i % 4 ? r.color : "#fff3c4" });
+    }
+  };
+
+  const draw = now => {
+    if (!start) { start = before = now; }
+    const step = Math.min(0.05, (now - before) / 1000), time = now - start;
+    before = now;
+    c.clearRect(0, 0, width, height);
+
+    if (time < 14000 && time >= next) {
+      const many = time < 1500 || time > 12000 ? 3 : 1;
+      for (let i = 0; i < many; i++) {
+        rockets.push({ x: width * (0.12 + Math.random() * 0.76), y: height, to: height * (0.1 + Math.random() * 0.4),
+          color: colors[Math.floor(Math.random() * colors.length)] });
+      }
+      next = time + 260 + Math.random() * 260;
+    }
+
+    rockets = rockets.filter(r => {
+      r.y -= height * 1.15 * step;
+      c.strokeStyle = r.color;
+      c.lineWidth = 3;
+      c.beginPath(); c.moveTo(r.x, r.y); c.lineTo(r.x, r.y + 18); c.stroke();
+      if (r.y > r.to) return true;
+      burst(r);
+      return false;
+    });
+
+    const drag = Math.pow(0.25, step);
+    sparks = sparks.filter(s => {
+      s.vx *= drag; s.vy = s.vy * drag + 90 * step;
+      s.x += s.vx * step; s.y += s.vy * step;
+      s.life -= s.fade * step;
+      if (s.life <= 0) return false;
+      c.globalAlpha = Math.min(1, s.life * 1.7);
+      c.strokeStyle = s.color;
+      c.lineWidth = 1.5 + 2.5 * s.life;
+      c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * 0.13, s.y - s.vy * 0.13); c.stroke();
+      return true;
+    });
+    c.globalAlpha = 1;
+
+    if (time < 14000 || rockets.length || sparks.length) fireworksFrame = requestAnimationFrame(draw);
+  };
+  fireworksFrame = requestAnimationFrame(draw);
+}
+
+function openParty() {
+  history.pushState({ party: true }, "");
+  document.body.classList.add("party");
+  $("party").scrollTop = 0;
+  try { $("certificateName").value = localStorage.getItem(NAME_KEY) || ""; } catch (e) {}
+  drawCertificate();
+  fireworks();
+}
+
+function hideParty() {
+  document.body.classList.remove("party");
+  cancelAnimationFrame(fireworksFrame);
+}
+
+$("partyButton").onclick = openParty;
+$("againButton").onclick = () => { $("party").scrollTop = 0; fireworks(); };
+$("partyClose").onclick = () => history.back();
+$("certificateName").oninput = () => {
+  try { localStorage.setItem(NAME_KEY, $("certificateName").value.trim()); } catch (e) {}
+  drawCertificate();
+};
+
+$("shareButton").onclick = async () => {
+  const file = certificateFile;
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; }
+    catch (error) { if (error.name === "AbortError") return; }
+  }
+  const link = document.createElement("a");
+  link.href = $("certificate").src;
+  link.download = "성경완독인증서.png";
+  link.click();
+};
 
 
 // 시작
@@ -1334,6 +1622,9 @@ makePlan();
 load();
 
 render();
+
+// 주소 끝에 ?party 를 붙이면 완독 축하 화면을 미리 볼 수 있음 (읽은 기록은 바뀌지 않음)
+if (location.search === "?party") openParty();
 
 // ---- 설치 안내 ----
 const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
